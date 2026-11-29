@@ -1,0 +1,39 @@
+import { Button } from "../Button/";
+import css from "./StatusFilter.module.css";
+import { statusFilters } from "../constants";
+
+const btnList = [
+  {
+    id: crypto.randomUUID(),
+    status: statusFilters.all,
+    text: "All",
+  },
+  {
+    id: crypto.randomUUID(),
+    status: statusFilters.active,
+    text: "Active",
+  },
+  {
+    id: crypto.randomUUID(),
+    status: statusFilters.completed,
+    text: "Completed",
+  },
+];
+
+export const StatusFilter = () => {
+  const handleChangeFilter = () => {};
+
+  return (
+    <div className={css.wrapper}>
+      {btnList.map(({ id, text, status }) => (
+        <Button
+          key={id}
+          selected={status === "All"}
+          onClick={() => handleChangeFilter(status)}
+        >
+          {text}
+        </Button>
+      ))}
+    </div>
+  );
+};
