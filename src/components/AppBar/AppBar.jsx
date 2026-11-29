@@ -1,22 +1,18 @@
-import { useContext } from "react";
-import authContext from "@/context/auth/context";
-import Nav from "../Nav";
-import UserMenu from "../UserMenu";
-import styles from "./AppBar.module.css";
+import { StatusFilter } from "../StatusFilter";
+import { TaskCounter } from "../TaskCounter";
+import css from "./AppBar.module.css";
 
 export const AppBar = () => {
-  const { isLoggedIn, onLogOut, user, onLogIn } = useContext(authContext);
-
   return (
-    <header className={styles.header}>
-      <Nav />
-      {isLoggedIn ? (
-        <UserMenu onLogOut={onLogOut} user={user} />
-      ) : (
-        <button type="button" onClick={onLogIn}>
-          Залогінитись
-        </button>
-      )}
+    <header className={css.wrapper}>
+      <section className={css.section}>
+        <h2 className={css.title}>Tasks</h2>
+        <TaskCounter />
+      </section>
+      <section className={css.section}>
+        <h2 className={css.title}>Filter by status</h2>
+        <StatusFilter />
+      </section>
     </header>
   );
 };
