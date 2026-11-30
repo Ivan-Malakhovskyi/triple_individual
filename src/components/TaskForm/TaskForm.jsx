@@ -1,7 +1,11 @@
+import { useDispatch } from "react-redux";
 import { Button } from "../Button";
 import css from "./TaskForm.module.css";
+import { addTask } from "@/redux/actions";
 
 export const TaskForm = () => {
+  const dispatch = useDispatch();
+
   const handleSubmit = event => {
     event.preventDefault();
     const form = event.target;
@@ -12,6 +16,8 @@ export const TaskForm = () => {
       // debugger;
       return;
     }
+
+    dispatch(addTask(value));
 
     form.reset();
   };

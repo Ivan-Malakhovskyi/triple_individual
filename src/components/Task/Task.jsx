@@ -1,9 +1,13 @@
 import { MdClose } from "react-icons/md";
+import { useDispatch } from "react-redux";
+import { deleteTask, toggleCompleted } from "@/redux/actions";
 import css from "./Task.module.css";
 
 export const Task = ({ task }) => {
-  const handleDelete = () => {};
-  const handleToggle = () => {};
+  const dispatch = useDispatch();
+
+  const handleDelete = () => dispatch(deleteTask(task.id));
+  const handleToggle = () => dispatch(toggleCompleted(task.id));
 
   return (
     <div className={css.wrapper}>
