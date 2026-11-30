@@ -1,18 +1,13 @@
+import { useSelector } from "react-redux";
 import css from "./TaskCounter.module.css";
 
 export const TaskCounter = () => {
-  const tasks = [
-    {
-      active: 0,
-      completed: 0,
-    },
-  ];
+  const tasks = useSelector(state => state.tasks);
 
   const calcTasks = tasks.reduce(
     (acc, currentItem) => {
       if (currentItem.completed) {
         acc.completed += 1;
-        acc.active -= 1;
       } else {
         acc.active += 1;
       }

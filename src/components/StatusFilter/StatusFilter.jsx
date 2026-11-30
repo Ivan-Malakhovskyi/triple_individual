@@ -1,6 +1,8 @@
 import { Button } from "../Button/";
 import css from "./StatusFilter.module.css";
 import { statusFilters } from "../constants";
+import { useDispatch } from "react-redux";
+import { setStatusFilter } from "@/redux/actions";
 
 const btnList = [
   {
@@ -21,7 +23,8 @@ const btnList = [
 ];
 
 export const StatusFilter = () => {
-  const handleChangeFilter = () => {};
+  const dispatch = useDispatch();
+  const handleChangeFilter = filter => dispatch(setStatusFilter(filter));
 
   return (
     <div className={css.wrapper}>
