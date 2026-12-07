@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { setStatusFilter } from "@/redux/actions";
+import { setStatusFilter } from "@/redux/filtersSlice";
 import { Button } from "../Button/";
 import css from "./StatusFilter.module.css";
 import { statusFilters } from "../constants";
