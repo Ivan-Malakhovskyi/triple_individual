@@ -1,30 +1,30 @@
-// export const addTask = text => {
-//   return {
-//     type: "tasks/addTask",
-//     payload: {
-//       text,
-//       id: crypto.randomUUID(),
-//       completed: false,
-//     },
-//   };
-// };
+export const changeLang = value => {
+  return {
+    type: "locale/changeLang",
+    payload: value,
+  };
+};
 
-// import { createAction } from "@reduxjs/toolkit";
+export const changeValue = value => {
+  return {
+    type: "filters/changeValue",
+    payload: value,
+  };
+};
 
-// import { createAction } from "@reduxjs/toolkit";
+export const deposit = value => {
+  return {
+    type: "account/deposit",
+    payload: value,
+  };
+};
 
-// export const addTask = createAction("tasks/addTask", text => {
-//   return {
-//     payload: {
-//       text,
-//       id: crypto.randomUUID(),
-//       completed: false,
-//     },
-//   };
-// });
+export const withdraw = value => {
+  return {
+    type: "account/withdraw",
+    payload: value,
+  };
+};
 
-// export const deleteTask = createAction("tasks/deleteTask");
-
-// export const toggleCompleted = createAction("tasks/toggleCompleted");
-
-// export const setStatusFilter = createAction("filters/setStatusFilter");
+export const increment = () => ({ type: "INCREMENT" });
+export const decrement = () => ({ type: "DECREMENT" });

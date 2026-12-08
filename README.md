@@ -7,3 +7,4 @@
 3. CreateAction => refactor actions.js
 4. CreateReducer => refactor reducers
 5. CreateSlice
+6. Add selectors
