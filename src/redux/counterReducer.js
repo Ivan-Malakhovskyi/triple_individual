@@ -1,9 +1,16 @@
-export const counterReducer = (state = 0, action) => {
+export const counterReducer = (state = { count: 0 }, action) => {
   switch (action.type) {
-    case "INCREMENT":
-      return state + 1;
-    case "DECREMENT":
-      return state - 1;
+    case "counter/INCREMENT":
+      return {
+        ...state,
+        count: state.count + action.payload,
+      };
+    case "counter/DECREMENT":
+      return {
+        ...state,
+        count: state.count - action.payload,
+      };
+
     default:
       return state;
   }

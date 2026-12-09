@@ -1,11 +1,8 @@
 import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { deposit, withdraw } from "@/redux/actions";
 import Balance from "../Balance";
 
 const Account = () => {
-  const dispatch = useDispatch();
-  const [value, setValue] = useState();
+  const [value, setValue] = useState("");
 
   return (
     <section>
@@ -22,10 +19,10 @@ const Account = () => {
 
       <Balance />
 
-      <button type="button" onClick={() => dispatch(deposit(value))}>
+      <button type="button" onClick={() => {}}>
         Deposit
       </button>
-      <button type="button" onClick={() => dispatch(withdraw(value))}>
+      <button type="button" onClick={() => {}}>
         Withdraw
       </button>
     </section>

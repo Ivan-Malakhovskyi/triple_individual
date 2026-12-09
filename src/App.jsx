@@ -1,9 +1,8 @@
 import { lazy, useEffect, useState } from "react";
 import { Route, Routes } from "react-router";
 import * as bookShelfAPI from "./services/bookshelf-api";
-import { Layout } from "./components/Layout/Layout";
-import Account from "./components/Account/Account";
-import Counter from "./components/Counter";
+import { Layout } from "./components/Layout";
+import Account from "./components/Account";
 
 const HomePage = lazy(() => import("./pages/HomeView"));
 const AuthorsPage = lazy(
@@ -16,6 +15,8 @@ const BooksView = lazy(() => import("./pages/BooksView"));
 const BookDetailsView = lazy(() => import("./pages/BookDetailsView"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundView"));
 const TablePage = lazy(() => import("./pages/TableView"));
+const FilterPage = lazy(() => import("./pages/FilterPage"));
+const CounterPage = lazy(() => import("./pages/CounterPage"));
 
 export default function App() {
   const [authors, setAuthors] = useState([]);
@@ -23,8 +24,6 @@ export default function App() {
   useEffect(() => {
     bookShelfAPI.fetchAuthors().then(setAuthors);
   }, []);
-
-  //! crypto.randomUUID() заміняє nanoid()
 
   return (
     <Routes>
@@ -46,7 +45,8 @@ export default function App() {
         />
 
         <Route path="account" element={<Account />} />
-        <Route path="counter" element={<Counter />} />
+        <Route path="counter" element={<CounterPage />} />
+        <Route path="filter" element={<FilterPage />} />
 
         <Route path="table" element={<TablePage />}>
           <Route
