@@ -1,6 +1,6 @@
 import LangSwitcher from "../LangSwitcher";
 import Navigation from "../Navigation";
-import styles from "./Appbar.module.css";
+import styles from "./AppBar.module.css";
 
 export default function AppBar() {
   return (
