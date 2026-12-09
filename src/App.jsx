@@ -5,12 +5,8 @@ import { Layout } from "./components/Layout";
 import Account from "./components/Account";
 
 const HomePage = lazy(() => import("./pages/HomeView"));
-const AuthorsPage = lazy(
-  () => import("./pages/AuthorsView" /* webpackChunkName: "authors-view" */),
-);
-const AuthorSubView = lazy(
-  () => import("./pages/AuthorSubView" /* webpackChunkName: "authors-view" */),
-);
+const AuthorsPage = lazy(() => import("./pages/AuthorsView"));
+const AuthorSubView = lazy(() => import("./pages/AuthorSubView"));
 const BooksView = lazy(() => import("./pages/BooksView"));
 const BookDetailsView = lazy(() => import("./pages/BookDetailsView"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundView"));
