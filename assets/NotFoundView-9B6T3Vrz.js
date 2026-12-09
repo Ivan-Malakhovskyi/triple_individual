@@ -1,0 +1,1 @@
+import{t as e}from"./index-CG_LwEgQ.js";var t=e();function n(){return(0,t.jsx)(`h1`,{children:`404 Сторінка не знайдена :(`})}export{n as default};

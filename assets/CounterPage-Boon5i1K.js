@@ -1,0 +1,1 @@
+import{f as e,t}from"./index-CG_LwEgQ.js";e();var n=t(),r=()=>(0,n.jsxs)(`section`,{children:[(0,n.jsx)(`h1`,{children:`Counter`}),(0,n.jsx)(`p`,{children:`Count: 0`}),(0,n.jsx)(`button`,{type:`button`,onClick:()=>{},children:`Increment`}),(0,n.jsx)(`button`,{type:`button`,onClick:()=>{},children:`Decrement`})]}),i=()=>(0,n.jsx)(r,{});export{i as default};

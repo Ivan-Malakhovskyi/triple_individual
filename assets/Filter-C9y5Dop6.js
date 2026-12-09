@@ -1,0 +1,1 @@
+import{f as e,t}from"./index-CG_LwEgQ.js";e();var n=t(),r=()=>(0,n.jsxs)(`section`,{children:[(0,n.jsx)(`h1`,{children:`Filter`}),(0,n.jsx)(`input`,{type:`text`,onChange:e=>{}}),(0,n.jsx)(`button`,{type:`reset`,onClick:()=>{},children:`Reset`})]});export{r as t};
