@@ -1,21 +1,17 @@
-// import { devToolsEnhancer } from "@redux-devtools/extension";
-// import { combineReducers, createStore } from "redux";
-import { configureStore } from "@reduxjs/toolkit";
-import { tasksReducer } from "./tasksSlice";
-import { filtersReducer } from "./filtersSlice";
+import { devToolsEnhancer } from "@redux-devtools/extension";
+import { combineReducers, createStore } from "redux";
+import { filtersReducer } from "./filtersReducer";
+import { counterReducer } from "./counterReducer";
+import { localeReducer } from "./localeReducer";
+import { accountReducer } from "./accountReducer";
 
-// const reduxDevtools = devToolsEnhancer();
+const reduxDevtools = devToolsEnhancer();
 
-// const rootReducer1 = combineReducers({
-//   tasks: tasksReducer,
-//   filters: filtersReducer,
-// });
-
-// export const store = createStore(rootReducer1, reduxDevtools);
-
-export const store = configureStore({
-  reducer: {
-    tasks: tasksReducer,
-    filters: filtersReducer,
-  },
+const rootReducer1 = combineReducers({
+  counter: counterReducer,
+  locale: localeReducer,
+  filters: filtersReducer,
+  account: accountReducer,
 });
+
+export const store = createStore(rootReducer1, reduxDevtools);
