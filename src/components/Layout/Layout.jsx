@@ -1,18 +1,5 @@
-import React, { Suspense } from "react";
-import { Outlet } from "react-router";
-import Container from "../Container";
-import AppBar from "../AppBar";
+import css from "./Layout.module.css";
 
-export const Layout = () => {
-  return (
-    <Container>
-      <AppBar />
-
-      <main>
-        <Suspense fallback={<h1>Завантажуємось...</h1>}>
-          <Outlet />
-        </Suspense>
-      </main>
-    </Container>
-  );
+export const Layout = ({ children }) => {
+  return <main className={css.container}>{children}</main>;
 };
