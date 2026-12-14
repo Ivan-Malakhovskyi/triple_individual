@@ -1,298 +1,153 @@
-1. accountReducer Vanilla
-
-```jsx
-export const accountReducer = (state = { balance: 0 }, action) => {
-  switch (action.type) {
-    case "account/deposit":
-      return {
-        ...state,
-        balance: (state.balance += action.payload),
-      };
-
-    case "account/withdraw":
-      return {
-        ...state,
-        balance: state.balance - action.payload,
-      };
-
-    default:
-      return state;
-  }
-};
-
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
-import { deposit, withdraw } from "@/redux/accountReducer";
-import Balance from "../Balance";
-
-const Account = () => {
-  const dispatch = useDispatch();
-  const [value, setValue] = useState("");
-
-  return (
-    <section>
-      <h1>Account</h1>
-
-      <input
-        type="number"
-        name="balance"
-        value={value}
-        onChange={e => setValue(Number(e.target.value))}
-      />
-
-      <br />
-
-      <Balance />
-
-      <button type="button" onClick={() => dispatch(deposit(value))}>
-        Deposit
-      </button>
-      <button type="button" onClick={() => dispatch(withdraw(value))}>
-        Withdraw
-      </button>
-    </section>
-  );
-};
-export default Account;
-```
-
-2. accountReducer CreateAction, CreateReducer
+1. npm i redux-persist
 
 ```js
-export const accountReducer = createReducer({ balance: 0 }, builder => {
-  builder
-    .addCase(deposit, (state, action) => {
-      state.balance += action.payload;
-    })
-    .addCase(withdraw, (state, action) => {
-      state.balance -= action.payload;
-    });
-});
-```
+const persistConfig = {
+  key: "filters",
+  storage,
+};
+const persistedFiltersReducer = persistReducer(persistConfig, filtersReducer);
 
-3. accountSlice CreateSlice
-
-```jsx
-const accountSlice = createSlice({
-  name: "account",
-  initialState: { balance: 0 },
-  reducers: {
-    deposit: (state, action) => {
-      state.balance += action.payload;
-    },
-    withdraw: (state, action) => {
-      state.balance -= action.payload;
-    },
+export const store = configureStore({
+  reducer: {
+    tasks: tasksReducer,
+    filters: persistedFiltersReducer,
   },
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoreActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }),
 });
 
-export const accountReducer = accountSlice.reducer;
-export const { deposit, withdraw } = accountSlice.actions;
+export const persistor = persistStore(store);
 ```
 
-1. Counter Vanilla
+middleware - функція(проміжний обробник) яка стоїть, між відправкою екшена і
+доставкою його в редюсер
 
-```jsx
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { decrement, increment } from "@/redux/counterReducer";
-
-const Counter = () => {
-  const count = useSelector(state => state.counter.count);
-  const dispatch = useDispatch();
-
-  return (
-    <section>
-      <h1>Counter</h1>
-      <p>Count: {count}</p>
-      <button type="button" onClick={() => dispatch(increment(1))}>
-        Increment
-      </button>
-      <button type="button" onClick={() => dispatch(decrement(1))}>
-        Decrement
-      </button>
-    </section>
-  );
-};
-
-export default Counter;
-```
-
-```jsx
-export const counterReducer = (state = { count: 0 }, action) => {
-  switch (action.type) {
-    case "counter/INCREMENT":
-      return state.count + action.payload;
-    case "counter/DECREMENT":
-      return state.count - action.payload;
-    default:
-      return state;
-  }
-};
-```
-
-2. counterReducer CreateAction, CreateReducer
-
-```jsx
-export const counterReducer = createReducer({ count: 0 }, builder => {
-  builder
-    .addCase(increment, (state, action) => {
-     state.count += action.payload,
-    })
-    .addCase(decrement, (state, action) => {
-      state.count -= action.payload,
-    });
-});
-```
-
-3. Counter Slice
+main.jsx
 
 ```js
-const counterSlice = createSlice({
-  name: "counter",
-  initialState: { count: 0 },
-  reducers: {
-    increment: (state, action) => {
-      state.count += action.payload;
-    },
-    decrement: (state, action) => {
-      state.count -= action.payload;
+import { PersistGate } from "redux-persist/integration/react";
+
+<PersistGate loading={<div>Loading ...</div>} persistor={persistor}>
+  <App />
+</PersistGate>;
+```
+
+REdux-persist починає слідкувати за стейтом за який відповідає редюсер
+
+persistedFiltersReducer() - воно знає, що там є стейт початквий і бере даний
+стейт і зберігає в localStorage Якщо початкове в localStorage було 10 воно
+візьме прочитає з localStorage І буде 10, при перезавантаженні сторінки
+
+BLACKLIST & WHITELIST
+
+1. зберегти все крім чогось blacklist: ["b"] - все крім c
+
+```js
+{
+a: {
+    b: {
+      qer: [],
+      c: {
+        d: 10,
+      },
     },
   },
-});
+}
 ```
 
-1. FIlter
+2. тільки щось з переліку whitelist: ["qer"] -тільки це
 
-```jsx
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { changeFilterValue, resetFilter } from "@/redux/filtersReducer";
-
-const Filter = () => {
-  const filter = useSelector(state => state.filters.filter);
-  const dispatch = useDispatch();
-
-  return (
-    <section>
-      <h1>Filter</h1>
-      <input
-        type="text"
-        value={filter}
-        onChange={e => dispatch(changeFilterValue(e.target.value))}
-      />
-      <button type="reset" onClick={() => dispatch(resetFilter())}>
-        Reset
-      </button>
-    </section>
-  );
+```js
+const filtersInitState = {
+  status: statusFilters.all,
+  a: {
+    b: {
+      qer: [],
+      c: {
+        d: 10,
+      },
+    },
+  },
+  qwerty: [{ newFilter: "" }],
 };
 
-export default Filter;
+whitelist: ["status"],
+
+blacklist: ["qwerty"],
 ```
 
-```jsx
-export const filtersReducer = (state = { filters: "" }, action) => {
-  switch (action.type) {
-    case "filters/changeValue":
-      return {
-        ...state,
-        filters: action.payload,
-      };
+При цьому інші властивості зберігаються
 
-    default:
-      return state;
-  }
+blacklist: ["lang", "a"],
+
+REFACTOR
+
+Переносимо все з store в slice
+
+```js
+const persistConfig = {
+  key: "filters",
+  storage,
 };
-```
 
-```jsx
-export const filtersReducer = createReducer({ filter: "" }, builder => {
-  builder
-    .addCase(changeFilterValue, (state, action) => {
-      state.filter = action.payload;
-    })
-    .addCase(resetFilter, (state, action) => {
-      state.filter = "";
-    });
-});
-```
-
-```jsx
 const filtersSlice = createSlice({
   name: "filters",
-  initialState: { filter: "" },
+  initialState: filtersInitState,
   reducers: {
-    changeFilterValue: (state, action) => {
-      console.log(action);
-      state.filter = action.payload;
-    },
-    resetFilter: (state, action) => {
-      state.filter = "";
+    setStatusFilter: (state, action) => {
+      state.status = action.payload;
     },
   },
 });
 
 export const filtersReducer = filtersSlice.reducer;
-export const { changeFilterValue, resetFilter } = filtersSlice.actions;
+export const persistedFiltersReducer = persistReducer(
+  persistConfig,
+  filtersReducer,
+);
 ```
 
-1. Lang vanilla
+REHYDRATE
 
-```jsx
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { changeLang } from "@/redux/actions";
+    Тут "гідрація" означає: прочитати збережений стейт зі storage (localStorage/AsyncStorage/etc.) і влити його назад у Redux store перед першим рендером UI. Ніякого DOM тут немає, це чиста робота зі стейтом.
 
-const LangSwitcher = () => {
-  const currentLang = useSelector(state => state.locale.lang);
-  const dispatch = useDispatch();
+PersistGate вирішує саме це: він підписується на persistor і не рендерить
+children, доки bootstrapped !== true
 
-  return (
-    <div>
-      <h3>Lang {currentLang}</h3>
+Офіційна документація описує два режими: loading prop показує заданий компонент,
+поки персистенс не завершено, а після завершення рендерить children;
+альтернативно можна передати children як функцію, яка отримує аргумент
+bootstrapped — це зручно для transition-анімацій замість жорсткого перемикання.
 
-      <select
-        value={currentLang}
-        onChange={e => dispatch(changeLang(e.target.value))}
-      >
-        <option value="uk">Uk</option>
-        <option value="en">En</option>
-        <option value="de">De</option>
-      </select>
-    </div>
-  );
-};
+Take a look at the logic that dispatched this action: {type: 'persist/PERSIST',
+register: ƒ, rehydrate: ƒ}
 
-export default LangSwitcher;
-```
+У redux-persistв в action записується декілька функцій
+
+Не дуже добре, але це нічого не ламає і це необхідно, щоб бібліотека працювала,
+тому необхідно декілька типів екшенів ігнорувати, щоб Redux на них не реагував
+
+Для цього необхідно
+
+https://redux-toolkit.js.org/usage/usage-guide#working-with-non-serializable-data
 
 ```js
-export const localeReducer = (state = { lang: "uk" }, action) => {
-  switch (action.type) {
-    case "locale/changeLang":
-      return {
-        ...state,
-        lang: action.payload,
-      };
+import {
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  PURGE,
+  REGISTER,
+} from "redux-persist";
 ```
 
-```jsx
-export const localeReducer = createReducer({ lang: "uk" }, builder => {
-  builder.addCase(changeLang, (state, action) => {
-    state.lang = action.payload;
-  });
-});
-```
+Якщо приходить якийсь тип екшенів з тих, які ми передали => ігнорую => йду далі
 
-```jsx
-const localeSlice = createSlice({
-  name: "locale",
-  initialState: { lang: "uk" },
-  reducers: {
-    changeLang: (state, action) => {
-      state.lang = action.payload;
-    },
-  },
-});
-```
+ПОмилка вискакує тоді, коли до ред'юсера доходять екшени в якому є функції fn()
+
+Action - серіалізована сутність (на якій можна застосувати JSON.sringify())
