@@ -1,116 +1,153 @@
-2. Store.js
+1. npm i redux-persist
 
-```jsx
+```js
+const persistConfig = {
+  key: "filters",
+  storage,
+};
+const persistedFiltersReducer = persistReducer(persistConfig, filtersReducer);
+
 export const store = configureStore({
   reducer: {
     tasks: tasksReducer,
-    filters: filtersReducer,
+    filters: persistedFiltersReducer,
   },
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoreActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }),
 });
+
+export const persistor = persistStore(store);
 ```
 
-3. actions.js
+middleware - функція(проміжний обробник) яка стоїть, між відправкою екшена і
+доставкою його в редюсер
 
-```jsx
-export const addTask = createAction("tasks/addTask", text => {
-  return {
-    payload: {
-      text,
-      id: crypto.randomUUID(),
-      completed: false,
+main.jsx
+
+```js
+import { PersistGate } from "redux-persist/integration/react";
+
+<PersistGate loading={<div>Loading ...</div>} persistor={persistor}>
+  <App />
+</PersistGate>;
+```
+
+REdux-persist починає слідкувати за стейтом за який відповідає редюсер
+
+persistedFiltersReducer() - воно знає, що там є стейт початквий і бере даний
+стейт і зберігає в localStorage Якщо початкове в localStorage було 10 воно
+візьме прочитає з localStorage І буде 10, при перезавантаженні сторінки
+
+BLACKLIST & WHITELIST
+
+1. зберегти все крім чогось blacklist: ["b"] - все крім c
+
+```js
+{
+a: {
+    b: {
+      qer: [],
+      c: {
+        d: 10,
+      },
     },
-  };
-});
-
-
-console.dir(deleteTask)
-console.dir(deleteTask(10))
-
-After change action check if works
+  },
+}
 ```
 
-4. reducers
+2. тільки щось з переліку whitelist: ["qer"] -тільки це
 
-```jsx
-export const tasksReducer = createReducer(tasksInitState, builder => {
-  builder
-    .addCase(addTask, (state, action) => [...state, action.payload])
-    .addCase(deleteTask, (state, action) => {
-      state.filter(({ id }) => id !== action.payload);
-    })
-    .addCase(toggleCompleted, (state, action) =>
-      state.map(task => {
-        if (task.id !== action.payload) {
-          return task;
-        }
+```js
+const filtersInitState = {
+  status: statusFilters.all,
+  a: {
+    b: {
+      qer: [],
+      c: {
+        d: 10,
+      },
+    },
+  },
+  qwerty: [{ newFilter: "" }],
+};
 
-        return {
-          ...task,
-          completed: !task.completed,
-        };
-      }),
-    );
-});
+whitelist: ["status"],
+
+blacklist: ["qwerty"],
 ```
 
-### CreateReducer
+При цьому інші властивості зберігаються
 
-```jsx
-export const taskReducer1 = createReducer(tasksInitState, (builder) =>
-  builder
-    .addCase(addAction, (state, action) => {
-      return state.push(action.payload);
-    })
-    .addCase(deleteAction, (state, action) => {
-      const index = state.findIndex((task) => task.id === action.payload);
-      state.splice(index, 1);
-    })
-    .addCase(toggleAction, (state, action) => {
-      for (const task of state) {
-        if (task.id === action.payload) {
-          task.completed = !task.completed;
-        }
-      }
-    }))
+blacklist: ["lang", "a"],
 
-IMMER in createReducer;
+REFACTOR
 
+Переносимо все з store в slice
 
-export const filtersReducer = createReducer(filtersInitialState, {
- [setStatusFilter]: (state, action) => {
-   // ✅ Immer замінить це на операцію оновлення
-   state.status = action.payload;
+```js
+const persistConfig = {
+  key: "filters",
+  storage,
+};
 
- },
-});
-
-Один із підводних каменів бібліотеки Immer полягає в тому, що в коді одного редюсера можна лише або мутувати стан, або повернути оновлений, але не те й інше водночас:
-```
-
-5. createSlice
-
-```jsx
-import { createSlice, nanoid } from "@reduxjs/toolkit";
-
-const tasksSlice = createSlice({
-  name: "tasks",
-  initialState: tasksInitialState,
+const filtersSlice = createSlice({
+  name: "filters",
+  initialState: filtersInitState,
   reducers: {
-    addTask: {
-      reducer(state, action) {
-        state.push(action.payload);
-      },
-      prepare(text) {
-        return {
-          payload: {
-            text,
-            id: nanoid(),
-            completed: false,
-          },
-        };
-      },
+    setStatusFilter: (state, action) => {
+      state.status = action.payload;
     },
-    // Код решти редюсерів
   },
 });
+
+export const filtersReducer = filtersSlice.reducer;
+export const persistedFiltersReducer = persistReducer(
+  persistConfig,
+  filtersReducer,
+);
 ```
+
+REHYDRATE
+
+    Тут "гідрація" означає: прочитати збережений стейт зі storage (localStorage/AsyncStorage/etc.) і влити його назад у Redux store перед першим рендером UI. Ніякого DOM тут немає, це чиста робота зі стейтом.
+
+PersistGate вирішує саме це: він підписується на persistor і не рендерить
+children, доки bootstrapped !== true
+
+Офіційна документація описує два режими: loading prop показує заданий компонент,
+поки персистенс не завершено, а після завершення рендерить children;
+альтернативно можна передати children як функцію, яка отримує аргумент
+bootstrapped — це зручно для transition-анімацій замість жорсткого перемикання.
+
+Take a look at the logic that dispatched this action: {type: 'persist/PERSIST',
+register: ƒ, rehydrate: ƒ}
+
+У redux-persistв в action записується декілька функцій
+
+Не дуже добре, але це нічого не ламає і це необхідно, щоб бібліотека працювала,
+тому необхідно декілька типів екшенів ігнорувати, щоб Redux на них не реагував
+
+Для цього необхідно
+
+https://redux-toolkit.js.org/usage/usage-guide#working-with-non-serializable-data
+
+```js
+import {
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  PURGE,
+  REGISTER,
+} from "redux-persist";
+```
+
+Якщо приходить якийсь тип екшенів з тих, які ми передали => ігнорую => йду далі
+
+ПОмилка вискакує тоді, коли до ред'юсера доходять екшени в якому є функції fn()
+
+Action - серіалізована сутність (на якій можна застосувати JSON.sringify())

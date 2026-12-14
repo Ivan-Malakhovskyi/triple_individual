@@ -1,9 +1,11 @@
 1. Install
 
-- npm install @reduxjs/toolkit react-redux
-- npm r redux @redux-devtools/extension
+- npm i redux-persist
 
-2. ConfigureStore => refactor store.js
-3. CreateAction => refactor actions.js
-4. CreateReducer => refactor reducers
-5. CreateSlice
+2. Add PersistGate
+3. Create persistor
+4. Ignore actions + middleware
+   https://redux.js.org/toolkit/usage/usage-guide#persistence-libraries
+5. BLACKLIST & WHITELIST
+6. Refactor perisist reducers
+7. Приклади middleware -зв'язок стора з devtools, redux-thunk

@@ -1,5 +1,4 @@
-import { createReducer, createSlice } from "@reduxjs/toolkit";
-// import { addTask, deleteTask, toggleCompleted } from "./actions";
+import { createSlice } from "@reduxjs/toolkit";
 
 const tasksInitState = [
   { id: 0, text: "Learn HTML and CSS", completed: true },
@@ -8,50 +7,6 @@ const tasksInitState = [
   { id: 3, text: "Discover Redux", completed: false },
   { id: 4, text: "Build amazing apps", completed: false },
 ];
-
-// export const tasksReducer = (state = tasksInitState, action) => {
-//   switch (action.type) {
-//     case "tasks/addTask":
-//       return [...state, action.payload];
-
-//     case "tasks/deleteTask":
-//       return state.filter(({ id }) => id !== action.payload);
-
-//     case "tasks/toggleCompleted":
-//       return state.map(task => {
-//         if (task.id !== action.payload) {
-//           return task;
-//         }
-
-//         return {
-//           ...task,
-//           completed: !task.completed,
-//         };
-//       });
-
-//     default:
-//       return state;
-//   }
-// };
-
-// export const tasksReducer = createReducer(tasksInitState, builder => {
-//   builder
-//     .addCase(addTask, (state, action) => {
-//       state.push(action.payload);
-//     })
-//     .addCase(deleteTask, (state, action) => {
-//       const idx = state.findIndex(task => task.id === action.payload);
-
-//       state.splice(idx, 1);
-//     })
-//     .addCase(toggleCompleted, (state, action) => {
-//       for (const task of state) {
-//         if (task.id === action.payload) {
-//           task.completed = !task.completed;
-//         }
-//       }
-//     });
-// });
 
 const tasksSlice = createSlice({
   name: "tasks",
