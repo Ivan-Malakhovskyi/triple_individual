@@ -1,1 +1,0 @@
-import{t as e}from"./index-CG_LwEgQ.js";var t={title:`_title_19f6w_1`},n=e();function r({text:e}){return(0,n.jsx)(`h1`,{className:t.title,children:e})}export{r as t};
