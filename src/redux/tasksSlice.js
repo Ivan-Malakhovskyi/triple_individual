@@ -1,4 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { persistReducer } from "redux-persist";
+import storage from "redux-persist/es/storage";
 
 const tasksInitState = [
   { id: 0, text: "Learn HTML and CSS", completed: true },
@@ -41,5 +43,8 @@ const tasksSlice = createSlice({
   },
 });
 
+const config = { key: "tasks", storage };
+
 export const tasksReducer = tasksSlice.reducer;
+export const persistedTasksReducer = persistReducer(config, tasksSlice.reducer);
 export const { addTask, deleteTask, toggleCompleted } = tasksSlice.actions;
