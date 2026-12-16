@@ -1,11 +1,12 @@
 import { useSelector } from "react-redux";
-import { Task } from "../Task/Task";
+import { getStatusFilter, getTasks } from "@/redux/selectors";
+import { statusFilters } from "@/constants/statusFilter";
+import { Task } from "../Task";
 import css from "./TaskList.module.css";
-import { statusFilters } from "../constants";
 
 export const TaskList = () => {
-  const tasks = useSelector(state => state.tasks);
-  const statusFilter = useSelector(state => state.filters.status);
+  const tasks = useSelector(getTasks);
+  const statusFilter = useSelector(getStatusFilter);
 
   const getVisibleTasks = (tasksList, filters) => {
     switch (filters) {
