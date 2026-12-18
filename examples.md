@@ -1,153 +1,285 @@
-1. npm i redux-persist
-
 ```js
-const persistConfig = {
-  key: "filters",
-  storage,
-};
-const persistedFiltersReducer = persistReducer(persistConfig, filtersReducer);
-
-export const store = configureStore({
-  reducer: {
-    tasks: tasksReducer,
-    filters: persistedFiltersReducer,
-  },
-  middleware: getDefaultMiddleware =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoreActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }),
-});
-
-export const persistor = persistStore(store);
+const addTodo = (text) => {
+return {
+type: "addTodo",
+payload: text,
+}
+} - результат createAction()
 ```
 
-middleware - функція(проміжний обробник) яка стоїть, між відправкою екшена і
-доставкою його в редюсер
-
-main.jsx
-
-```js
-import { PersistGate } from "redux-persist/integration/react";
-
-<PersistGate loading={<div>Loading ...</div>} persistor={persistor}>
-  <App />
-</PersistGate>;
-```
-
-REdux-persist починає слідкувати за стейтом за який відповідає редюсер
-
-persistedFiltersReducer() - воно знає, що там є стейт початквий і бере даний
-стейт і зберігає в localStorage Якщо початкове в localStorage було 10 воно
-візьме прочитає з localStorage І буде 10, при перезавантаженні сторінки
-
-BLACKLIST & WHITELIST
-
-1. зберегти все крім чогось blacklist: ["b"] - все крім c
+В reducer у нас попаде в параметр action
 
 ```js
 {
-a: {
-    b: {
-      qer: [],
-      c: {
-        d: 10,
-      },
-    },
-  },
+type: "addTodo",
+payload: text,
 }
 ```
 
-2. тільки щось з переліку whitelist: ["qer"] -тільки це
+і все ок
 
 ```js
-const filtersInitState = {
-  status: statusFilters.all,
-  a: {
-    b: {
-      qer: [],
-      c: {
-        d: 10,
-      },
-    },
-  },
-  qwerty: [{ newFilter: "" }],
+const reducer = (state, action) => {
+  return state;
 };
-
-whitelist: ["status"],
-
-blacklist: ["qwerty"],
 ```
 
-При цьому інші властивості зберігаються
-
-blacklist: ["lang", "a"],
-
-REFACTOR
-
-Переносимо все з store в slice
+А що робити, коли http request
 
 ```js
-const persistConfig = {
-  key: "filters",
-  storage,
+const addAsyncTodo = text => {
+  return {
+    type: "addTodo",
+    payload: fetch("/todos"),
+  };
+};
+```
+
+значення payload Promise, а екшени доходять в reducer синхронно, що робити
+
+Для роботи з асинхронними операціями(прлмісами) в Redux є спеціальна обгортка
+(middleware) redux-thunk. Він вже є вбудованим в @reduxjs-toolkit
+
+Коли ми хочемо зробити щось асинхронне, що нам потрібно
+
+```js
+const addTodoOperation = (text) => {
+
+return (dispatch) => {
+
+}
+
+} - асинхронний екшен creator
+```
+
+```js
+const addTodoOperation = (text) => {
+return (dispatch) => {
+const todo = fetch("/todos");
+dispatch(addTodo(todo));
+};
 };
 
-const filtersSlice = createSlice({
-  name: "filters",
-  initialState: filtersInitState,
+const addTodoOperation = (text) => (dispatch) => {
+const todo = fetch("/todos");
+dispatch(addTodo(todo));
+};
+
+addTodoOperation("ff") - результатом буде (dispatch) => {
+const todo = fetch("/todos");
+dispatch(addTodo(todo));
+}
+```
+
+, яка під капотом отримає dispatch;
+
+ЯК ПРАЦЮЄ REDUX-THUNK
+
+Приймає action і дивиться
+
+- тип екшену об'єкт?
+
+1. Так, ігноруєм його, пропускає далі
+2. Ні, це функція, то екшен викликається action(dispatch) і до редюсерів не
+   доходить
+
+Показати явно
+
+```js
+dispatch({ type: "dd", payload: "fff" });
+dispatch(addTodoOperation("ff"));
+
+const reduxThunkMd = store => next => action => {
+  //! if func call
+  if (typeof action === "function") {
+    action(store.dispatch);
+    return;
+  }
+
+  // or simple action object
+  next(action);
+};
+```
+
+Тобто redux-thunk ловить функції і викликає їх
+
+Для чого це все?
+
+Щоб не писати асинхронний екшен всередині ефекту напряму, а лише щоб передати cb
+в useEffect
+
+```js
+const usersSlice = createSlice({
+  name: "users",
+
+  initialState: {
+    users: [],
+    isLoading: false,
+    isError: null,
+  },
+  reducers: {},
+});
+
+export const userReducer = usersSlice.reducer;
+```
+
+Що таке операції?
+
+Асинхронний екшен-creator()
+
+```js
+export const fetchUsers = () => async dispatch => {
+  dispatch(fetchUsersRequest());
+  try {
+    const users = await usersApi.getAllUsers();
+    dispatch(fetchUsersSuccess(users));
+  } catch (error) {
+    dispatch(fetchUsersError(error));
+  }
+};
+```
+
+Це СИНХРОННІ ЕКЩЕНИ, які дійдуть до редюсера
+
+```js
+// Pending
+export const fetchUsersRequest = createAction("users/fetchUsersRequest");
+
+//Fulfilled
+export const fetchUsersSuccess = createAction("users/fetchUsersSuccess");
+
+//Rejected
+export const fetchUsersError = createAction("users/fetchUsersError");
+```
+
+Це ОПЕРАЦІЯ, вона в собі використовує синхронні екшени по результату http
+request
+
+```js
+export const fetchUsers = () => async dispatch => {
+  dispatch(fetchUsersRequest());
+  try {
+    const users = await usersApi.getAllUsers();
+    dispatch(fetchUsersSuccess(users));
+  } catch (error) {
+    dispatch(fetchUsersError(error));
+  }
+};
+
+const usersSlice = createSlice({
+  name: "users",
+
+  initialState: {
+    items: [],
+    isLoading: false,
+    isError: null,
+  },
+
   reducers: {
-    setStatusFilter: (state, action) => {
-      state.status = action.payload;
+    fetchInProgress(state) {
+      state.isLoading = true;
+    },
+
+    fetchInSuccess(state, action) {
+      state.isLoading = false;
+      state.items = action.payload;
+      state.isError = null;
+    },
+
+    fetchInError(state, action) {
+      state.isLoading = false;
+      state.isError = action.payload;
     },
   },
 });
 
-export const filtersReducer = filtersSlice.reducer;
-export const persistedFiltersReducer = persistReducer(
-  persistConfig,
-  filtersReducer,
-);
+useEffect(() => {
+  dispatch(fetchUsers());
+}, [dispatch]);
 ```
 
-REHYDRATE
-
-    Тут "гідрація" означає: прочитати збережений стейт зі storage (localStorage/AsyncStorage/etc.) і влити його назад у Redux store перед першим рендером UI. Ніякого DOM тут немає, це чиста робота зі стейтом.
-
-PersistGate вирішує саме це: він підписується на persistor і не рендерить
-children, доки bootstrapped !== true
-
-Офіційна документація описує два режими: loading prop показує заданий компонент,
-поки персистенс не завершено, а після завершення рендерить children;
-альтернативно можна передати children як функцію, яка отримує аргумент
-bootstrapped — це зручно для transition-анімацій замість жорсткого перемикання.
-
-Take a look at the logic that dispatched this action: {type: 'persist/PERSIST',
-register: ƒ, rehydrate: ƒ}
-
-У redux-persistв в action записується декілька функцій
-
-Не дуже добре, але це нічого не ламає і це необхідно, щоб бібліотека працювала,
-тому необхідно декілька типів екшенів ігнорувати, щоб Redux на них не реагував
-
-Для цього необхідно
-
-https://redux-toolkit.js.org/usage/usage-guide#working-with-non-serializable-data
+ABSOLUTE PATHS VITE
 
 ```js
-import {
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from "redux-persist";
+import { fileURLToPath, URL } from "node:url";
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+});
 ```
 
-Якщо приходить якийсь тип екшенів з тих, які ми передали => ігнорую => йду далі
+jsconfig.json
 
-ПОмилка вискакує тоді, коли до ред'юсера доходять екшени в якому є функції fn()
+```js
+{
+"compilerOptions": {
+"paths": {
+"@/*": ["./src/*"]
+}
+}
+}
+```
 
-Action - серіалізована сутність (на якій можна застосувати JSON.sringify())
+@/API
+
+Index PATHS
+
+```js
+createAsyncThunk(typeAction, payloadCreator);
+```
+
+ПЕРЕПИСУЄМО
+
+fetchUsers()
+
+Доки
+
+usersOperations
+
+Те що вернем з createAsyncThunk - буде payload при success
+
+{ rejectWithValue } - обробка помиллок
+
+```js
+export const fetchUsers = createAsyncThunk(
+"users/getAllUsers",
+async (\_, { rejectWithValue }) => {
+try {
+const resp = await usersApi.getAllUsers();
+return resp;
+} catch (error) {
+return rejectWithValue(error);
+}
+},
+);
+
+export const addUser = createAsyncThunk(
+"users/addUser",
+async (data, { rejectWithValue }) => {
+try {
+const resp = await usersApi.createUser(data);
+return resp;
+} catch (error) {
+return rejectWithValue(error);
+}
+},
+);
+
+export const deleteUser = createAsyncThunk(
+"users/deleteUser",
+async (id, { rejectWithValue }) => {
+try {
+const resp = await usersApi.deleteUserById(id);
+console.log("🚀 ~ data:", resp);
+return resp;
+} catch (error) {
+return ejectWithValue(error);
+}
+},
+);
+```

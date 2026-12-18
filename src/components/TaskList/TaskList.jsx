@@ -1,11 +1,12 @@
 import { useSelector } from "react-redux";
-import { Task } from "../Task/Task";
-import css from "./TaskList.module.css";
+import { getStatusFilter, getTasks } from "@/redux/selectors";
 import { statusFilters } from "@/constants/statusFilter";
+import { Task } from "../Task";
+import css from "./TaskList.module.css";
 
 export const TaskList = () => {
-  const tasks = useSelector(state => state.tasks);
-  const statusFilter = useSelector(state => state.filters.status);
+  const { items } = useSelector(getTasks);
+  const statusFilter = useSelector(getStatusFilter);
 
   const getVisibleTasks = (tasksList, filters) => {
     switch (filters) {
@@ -22,11 +23,12 @@ export const TaskList = () => {
 
   return (
     <ul className={css.list}>
-      {getVisibleTasks(tasks, statusFilter).map(task => (
-        <li className={css.listItem} key={task.id}>
-          <Task task={task} />
-        </li>
-      ))}
+      {items.length > 0 &&
+        getVisibleTasks(items, statusFilter).map(task => (
+          <li className={css.listItem} key={task.id}>
+            <Task task={task} />
+          </li>
+        ))}
     </ul>
   );
 };

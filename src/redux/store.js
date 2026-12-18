@@ -1,48 +1,27 @@
-import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import { tasksReducer } from "./tasksSlice";
+import { configureStore } from "@reduxjs/toolkit";
 import { filtersReducer } from "./filtersSlice";
-import {
-  persistStore,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-  persistReducer,
-} from "redux-persist";
-import storage from "redux-persist/es/storage";
+import { tasksReducer } from "./tasksSlice";
 
-// const md1 = store => next => action => {
-//   console.log(action);
-//   next(action);
-// };
+const thunkMd = store => next => action => {
+  // console.log("🚀 ~ thunkMd ~ action:", action);
+  // next(action);
+};
 
-// const md2 = function (params) {
-//   return function (params) {
-//     return function (params) {
-//       console.log("s");
-//     };
-//   };
-// };
-//! carrying
-// md1()()()
-
-const config = { key: "root", storage, whitelist: ["tasks"] };
-
-const persistedReducer = combineReducers({
-  tasks: tasksReducer,
-  filters: filtersReducer,
-});
+const md2 = store => next => action => {
+  // console.log("Md2");
+  // next(action);
+};
 
 export const store = configureStore({
-  reducer: persistReducer(config, persistedReducer),
-  middleware: getDefaultMiddleware =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoreActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }),
+  reducer: {
+    tasks: tasksReducer,
+    filters: filtersReducer,
+  },
+  // middleware: applyDefaultMiddleware => [
+  //   ...applyDefaultMiddleware(),
+  //   md2,
+  //   thunkMd,
+  // ],
 });
 
 export const persistedStore = persistStore(store);
