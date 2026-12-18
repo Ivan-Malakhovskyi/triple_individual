@@ -23,3 +23,5 @@ export const store = configureStore({
   //   thunkMd,
   // ],
 });
+
+export const persistedStore = persistStore(store);

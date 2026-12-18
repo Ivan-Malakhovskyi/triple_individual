@@ -101,6 +101,8 @@ const tasksSlice = createSlice({
       }),
 });
 
+const config = { key: "tasks", storage };
+
 export const tasksReducer = tasksSlice.reducer;
 export const {
   addTask,
