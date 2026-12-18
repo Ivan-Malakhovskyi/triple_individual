@@ -5,15 +5,12 @@ import { persistReducer } from "redux-persist";
 
 const filtersInitState = {
   status: statusFilters.all,
-  newFilter: {},
-  filteredWords: [{ a: { b: { c: 65 } } }],
 };
 
 const config = {
   key: "filters",
   storage,
   whitelist: ["status"],
-  // blacklist: ["newFilter", "filteredWords"],
 };
 
 const filtersSlice = createSlice({
