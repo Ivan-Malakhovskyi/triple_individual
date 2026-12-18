@@ -5,7 +5,7 @@ import { Task } from "../Task";
 import css from "./TaskList.module.css";
 
 export const TaskList = () => {
-  const tasks = useSelector(getTasks);
+  const { items } = useSelector(getTasks);
   const statusFilter = useSelector(getStatusFilter);
 
   const getVisibleTasks = (tasksList, filters) => {
@@ -23,11 +23,12 @@ export const TaskList = () => {
 
   return (
     <ul className={css.list}>
-      {getVisibleTasks(tasks, statusFilter).map(task => (
-        <li className={css.listItem} key={task.id}>
-          <Task task={task} />
-        </li>
-      ))}
+      {items.length > 0 &&
+        getVisibleTasks(items, statusFilter).map(task => (
+          <li className={css.listItem} key={task.id}>
+            <Task task={task} />
+          </li>
+        ))}
     </ul>
   );
 };

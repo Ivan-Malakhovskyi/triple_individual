@@ -55,15 +55,15 @@ const tasksSlice = createSlice({
     error: null,
   },
   reducers: {
-    fetchingTaskInProgress: async state => {
+    fetchingTaskInProgress: state => {
       state.isLoading = true;
     },
-    fetchingTaskInSuccess: async (state, action) => {
+    fetchingTaskInSuccess: (state, action) => {
       state.isLoading = false;
       state.error = null;
       state.tasks.push(action.payload);
     },
-    fetchingTaskInError: async (state, action) => {
+    fetchingTaskInError: (state, action) => {
       state.isLoading = false;
       state.error = action.payload;
     },
