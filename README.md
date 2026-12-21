@@ -1,5 +1,11 @@
-1. Синхронні / асинхронні екшени
-2. Як працює redux-thunk middleware
-3. CreateAction + CreateReducer
-4. CreateSlice
-5. CreateAsyncThunk
+# Redux thunk practice
+
+1. Create all operations:
+
+- fetchTasks
+- deleteTask
+- toggleCompleted
+- createTask
+
+2. Handle in slice
+3. Fix DRY

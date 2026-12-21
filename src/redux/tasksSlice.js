@@ -51,7 +51,16 @@ const tasksSlice = createSlice({
       .addCase(fetchTasks.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
-      }),
+      })
+      .addMatcher(
+        action => {
+          console.log("🚀 ~ FIRST CB:", action.type.endsWith("fulfilled"));
+          return action.type.endsWith("fulfilled");
+        },
+        (state, action) => {
+          console.log("🚀 ~ SECOND CB:", action);
+        },
+      ),
 });
 
 export const tasksReducer = tasksSlice.reducer;
