@@ -11,7 +11,7 @@ export const Spinner = ({ height = 96, width = 96 }) => {
       strokeWidth="5"
       animationDuration="0.75"
       ariaLabel="rotating-lines-loading"
-      wrapperStyle={{}}
+      wrapperStyle={{ display: "flex", justifyContent: "center" }}
       wrapperClass=""
     />
   );

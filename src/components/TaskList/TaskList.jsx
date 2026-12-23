@@ -3,9 +3,10 @@ import { getStatusFilter, getTasks } from "@/redux/selectors";
 import { statusFilters } from "@/constants/statusFilter";
 import { Task } from "../Task";
 import css from "./TaskList.module.css";
+import { Spinner } from "../Spinner";
 
 export const TaskList = () => {
-  const { items } = useSelector(getTasks);
+  const { items, isLoading, error } = useSelector(getTasks);
   const statusFilter = useSelector(getStatusFilter);
 
   const getVisibleTasks = (tasksList, filters) => {
@@ -21,14 +22,24 @@ export const TaskList = () => {
     }
   };
 
+  const showTasks = items.length > 0 && !isLoading && !error;
+  const showError = error && !isLoading;
+
   return (
-    <ul className={css.list}>
-      {items.length > 0 &&
-        getVisibleTasks(items, statusFilter).map(task => (
-          <li className={css.listItem} key={task.id}>
-            <Task task={task} />
-          </li>
-        ))}
-    </ul>
+    <>
+      {showTasks && (
+        <ul className={css.list}>
+          {items.length > 0 &&
+            getVisibleTasks(items, statusFilter).map(task => (
+              <li className={css.listItem} key={task.id}>
+                <Task task={task} />
+              </li>
+            ))}
+        </ul>
+      )}
+
+      {showError && <h1>Happened error 🙎‍♂️</h1>}
+      {isLoading && <Spinner />}
+    </>
   );
 };
