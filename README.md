@@ -1,11 +1,5 @@
-# Redux thunk practice
-
-1. Create all operations:
-
-- fetchTasks
-- deleteTask
-- toggleCompleted
-- createTask
-
-2. Handle in slice
-3. Fix DRY
+1. Create selector for each state with select name
+2. Update components
+3. Complex selectors
+4. How cache works
+5. createSelector

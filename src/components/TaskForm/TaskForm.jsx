@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { addTask } from "@/redux/tasksSlice";
+import { fetchCreateTask } from "@/redux/operations";
 import { Button } from "../Button";
 import css from "./TaskForm.module.css";
 
@@ -17,7 +17,7 @@ export const TaskForm = () => {
       return;
     }
 
-    dispatch(addTask(value));
+    dispatch(fetchCreateTask(value));
 
     form.reset();
   };

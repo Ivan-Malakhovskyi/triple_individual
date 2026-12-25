@@ -1,5 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchTasks } from "./operations";
+import {
+  fetchCreateTask,
+  fetchDeleteTask,
+  fetchTasks,
+  fetchToggleTask,
+} from "./operations";
+import { addGenericMatcher } from "./genericMatcher";
 
 const initialState = {
   items: [],
@@ -10,57 +16,29 @@ const initialState = {
 const tasksSlice = createSlice({
   name: "tasks",
   initialState,
-  reducers: {
-    addTask: {
-      reducer: (state, action) => {
-        state.push(action.payload);
-      },
-      prepare: text => {
-        return {
-          payload: {
-            id: crypto.randomUUID(),
-            text,
-            completed: false,
-          },
-        };
-      },
-    },
-    deleteTask: (state, action) => {
-      const idx = state.findIndex(task => task.id === action.payload);
-
-      state.splice(idx, 1);
-    },
-    toggleCompleted: (state, action) => {
-      for (const task of state) {
-        if (task.id === action.payload) {
-          task.completed = !task.completed;
-        }
-      }
-    },
-  },
-  extraReducers: builder =>
+  extraReducers: builder => {
     builder
-      .addCase(fetchTasks.pending, state => {
-        state.isLoading = true;
-      })
       .addCase(fetchTasks.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.error = null;
         state.items = action.payload;
       })
-      .addCase(fetchTasks.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload;
+      .addCase(fetchCreateTask.fulfilled, (state, action) => {
+        state.items.push(action.payload);
       })
-      .addMatcher(
-        action => {
-          console.log("🚀 ~ FIRST CB:", action.type.endsWith("fulfilled"));
-          return action.type.endsWith("fulfilled");
-        },
-        (state, action) => {
-          console.log("🚀 ~ SECOND CB:", action);
-        },
-      ),
+      .addCase(fetchDeleteTask.fulfilled, (state, action) => {
+        state.items = state.items.filter(task => task.id !== action.payload.id);
+      })
+      .addCase(fetchToggleTask.fulfilled, (state, action) => {
+        state.items.map(task => {
+          if (task.id === action.payload.id) {
+            task.completed = action.payload.completed;
+          }
+
+          return task;
+        });
+      });
+
+    addGenericMatcher(builder);
+  },
 });
 
 export const tasksReducer = tasksSlice.reducer;
