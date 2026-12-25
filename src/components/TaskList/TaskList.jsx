@@ -1,36 +1,30 @@
 import { useSelector } from "react-redux";
-import { getStatusFilter, getTasks } from "@/redux/selectors";
+import {
+  selectIsError,
+  selectIsLoading,
+  selectStatusFilter,
+  selectTasks,
+  selectVisibleTasks,
+} from "@/redux/selectors";
 import { statusFilters } from "@/constants/statusFilter";
 import { Task } from "../Task";
 import css from "./TaskList.module.css";
 import { Spinner } from "../Spinner";
 
 export const TaskList = () => {
-  const { items, isLoading, error } = useSelector(getTasks);
-  const statusFilter = useSelector(getStatusFilter);
+  const items = useSelector(selectVisibleTasks);
+  const isLoading = useSelector(selectIsLoading);
+  const isError = useSelector(selectIsError);
 
-  const getVisibleTasks = (tasksList, filters) => {
-    switch (filters) {
-      case statusFilters.active:
-        return tasksList.filter(item => !item.completed);
-
-      case statusFilters.completed:
-        return tasksList.filter(item => item.completed);
-
-      default:
-        return tasksList;
-    }
-  };
-
-  const showTasks = items.length > 0 && !isLoading && !error;
-  const showError = error && !isLoading;
+  const showTasks = items.length > 0 && !isLoading && !isError;
+  const showError = isError && !isLoading;
 
   return (
     <>
       {showTasks && (
         <ul className={css.list}>
           {items.length > 0 &&
-            getVisibleTasks(items, statusFilter).map(task => (
+            items.map(task => (
               <li className={css.listItem} key={task.id}>
                 <Task task={task} />
               </li>
