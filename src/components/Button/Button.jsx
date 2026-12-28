@@ -1,21 +1,16 @@
-import clsx from "clsx";
-import css from "./Button.module.css";
+import clsx from 'clsx';
 
-export const Button = ({
-  selected = false,
-  type = "button",
-  children,
-  ...otherProps
-}) => {
+export const Button = ({ type = 'button', className = 'btn-primary', isLoading, disabled, children, ...props }) => {
   return (
-    <button
-      className={clsx(css.btn, {
-        [css.isSelected]: selected,
-      })}
-      type={type}
-      {...otherProps}
-    >
-      {children}
+    <button type={type} className={clsx('btn', className)} {...props} disabled={isLoading || disabled}>
+      {isLoading ? (
+        <>
+          <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true" />
+          <span class="visually-hidden">Loading...</span>
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 };
