@@ -1,5 +1,33 @@
-import css from "./Layout.module.css";
+import { PropTypes } from "prop-types";
+import { ToastContainer } from "react-toastify";
+import { Outlet } from "react-router";
+import { Suspense } from "react";
 
-export const Layout = ({ children }) => {
-  return <main className={css.container}>{children}</main>;
+import { Sidebar } from "./Sidebar/Sidebar";
+import AuthProvider from "../../context/AuthProvider";
+
+export const Layout = () => {
+  return (
+    <div className="d-flex h-100">
+      <AuthProvider>
+        <Sidebar />
+
+        <main
+          className="tab-content p-5 h-100 col-10"
+          style={{ minHeight: "100vh" }}
+        >
+          <div className="tab-pane fade show active">
+            <Suspense fallback={<p>Loading...</p>}>
+              <Outlet />
+            </Suspense>
+          </div>
+        </main>
+      </AuthProvider>
+      <ToastContainer />
+    </div>
+  );
+};
+
+Layout.propType = {
+  children: PropTypes.node.isRequired,
 };

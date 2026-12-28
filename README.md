@@ -1,5 +1,11 @@
-1. Create selector for each state with select name
-2. Update components
-3. Complex selectors
-4. How cache works
-5. createSelector
+1. Create selectors for each state slice:
+
+- Cart.jsx
+- CategoryFilter.jsx
+- InStockFilter.jsx
+- SearchInput.jsx
+- ArticlesPage.jsx
+
+2. Remove inline selectors
+3. Create memoized selectors where it`s need
+4. Find all files where is ../../../../ and fix it
