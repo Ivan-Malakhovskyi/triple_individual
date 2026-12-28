@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { NotFoundProducts } from "./NotFoundProducts";
 import { ProductItem } from "./ProductItem";
-import {
-  selectFilteredProducts,
-  selectTotalWithDiscount,
-} from "../../redux/products/productsSelectors";
+import { selectProducts } from "../../redux/products/productsSelectors";
 
 export const ProductsList = () => {
   const [counter, setCounter] = useState(0);
-  const filteredProducts = useSelector(selectFilteredProducts);
-
-  const totalWithDiscount = useSelector(selectTotalWithDiscount);
+  const products = useSelector(selectProducts);
+  const searchProducts = useSelector(selectProducts);
+  const filteredProducts = products.filter(({ title }) =>
+    title.toLowerCase().includes(searchProducts.toLowerCase().trim()),
+  );
+  const totalWithDiscount = filteredProducts.reduce(
+    (acc, { discountPercentage }) => (discountPercentage > 0 ? acc + 1 : acc),
+    0,
+  );
 
   if (!filteredProducts.length) {
     return <NotFoundProducts />;
