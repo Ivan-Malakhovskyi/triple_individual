@@ -2,12 +2,15 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { NotFoundProducts } from "./NotFoundProducts";
 import { ProductItem } from "./ProductItem";
-import { selectProducts } from "../../redux/products/productsSelectors";
+import {
+  selectProducts,
+  selectProductsSearch,
+} from "@/redux/products/productsSelectors";
 
 export const ProductsList = () => {
   const [counter, setCounter] = useState(0);
   const products = useSelector(selectProducts);
-  const searchProducts = useSelector(selectProducts);
+  const searchProducts = useSelector(selectProductsSearch);
   const filteredProducts = products.filter(({ title }) =>
     title.toLowerCase().includes(searchProducts.toLowerCase().trim()),
   );
