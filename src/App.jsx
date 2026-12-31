@@ -1,43 +1,11 @@
-import { lazy } from "react";
-import { Routes, Route, Navigate } from "react-router";
+import { User } from "./components/User";
 
-import { Layout } from "./components/Layout";
-import LoginPage from "./pages/LoginPage";
-import NotFoundPage from "./pages/NotFoundPage";
-import SingleArticlePage from "./pages/SingleArticlePage";
-import CommentsPage from "./pages/SingleArticlePage/CommentsPage";
-import { NewArticlePage } from "./pages/NewArticlePage/NewArticlePage";
-
-const HomePage = lazy(() => import("./pages/HomePage"));
-const ArticlesPage = lazy(() => import("./pages/ArticlesPage"));
-const ExercisesPage = lazy(() => import("./pages/ExercisesPage"));
-const ProductsPage = lazy(() => import("./pages/ExercisesPage/ProductsPage"));
-const CounterPage = lazy(() => import("./pages/ExercisesPage/CounterPage"));
-
-const App = () => {
+export const App = () => {
   return (
-    <Routes>
-      <Route path="/" element={<Layout />}>
-        <Route index element={<HomePage />} />
+    <section>
+      <h1>Account App </h1>
 
-        <Route path="articles" element={<ArticlesPage />} />
-        <Route path="new-article" element={<NewArticlePage />} />
-        <Route path="articles/:articleId" element={<SingleArticlePage />}>
-          <Route path="comments" element={<CommentsPage />} />
-        </Route>
-
-        <Route path="login" element={<LoginPage />} />
-
-        <Route path="exercises" element={<ExercisesPage />}>
-          <Route index element={<Navigate to="products" />} />
-          <Route path="products" element={<ProductsPage />} />
-          <Route path="counter" element={<CounterPage />} />
-        </Route>
-
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+      <User />
+    </section>
   );
 };
-
-export default App;
