@@ -13,22 +13,18 @@
     "mock-api": "json-server --watch db.json --port 8000"
   },
   "dependencies": {
-    "@redux-devtools/extension": "^4.0.1",
     "@reduxjs/toolkit": "^2.16.0",
     "axios": "^1.20.0",
-    "clsx": "^2.1.1",
-    "date-fns": "^4.4.0",
-    "modern-normalize": "^3.0.1",
+    "formik": "^2.4.9",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-icons": "^5.7.0",
+    "react-hot-toast": "^2.6.1",
     "react-loader-spinner": "^8.0.2",
     "react-redux": "^9.3.1",
     "react-router": "^8.5.5",
     "react-toastify": "^11.2.0",
     "redux-persist": "^6.0.0",
-    "sass": "^1.109.0",
-    "styled-components": "^6.7.0"
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

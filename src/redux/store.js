@@ -1,35 +1,23 @@
 import { configureStore } from "@reduxjs/toolkit";
 import {
-  persistStore,
-  persistReducer,
   FLUSH,
   REHYDRATE,
   PAUSE,
   PERSIST,
   PURGE,
   REGISTER,
+  persistStore,
 } from "redux-persist";
-import storage from "redux-persist/es/storage";
-import { counterReducer } from "./counter/counterReducer";
-import { productsReducer } from "./products/productsSlice";
-import { articlesReducer } from "./articles/articlesSlice";
 
-const persistConfig = {
-  key: "products",
-  storage,
-  whitelist: ["items"],
-};
-
-const persistedProductsReducer = persistReducer(persistConfig, productsReducer);
+import { persistedUsersReducer } from "./usersSlice";
+import { filterReducer } from "./filtersSlice";
 
 export const store = configureStore({
   reducer: {
-    products: persistedProductsReducer,
-    counter: counterReducer,
-    articles: articlesReducer,
+    users: persistedUsersReducer,
+    filters: filterReducer,
   },
-  devTools: process.env.NODE_ENV === "development",
-  middleware: getDefaultMiddleware =>
+  middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
@@ -37,4 +25,4 @@ export const store = configureStore({
     }),
 });
 
-export const persistore = persistStore(store);
+export const persistor = persistStore(store);

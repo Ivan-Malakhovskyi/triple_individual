@@ -1,21 +1,18 @@
-import ReactDOM from "react-dom/client";
-import App from "./App";
-import React from "react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 import "./index.css";
-import "react-toastify/dist/ReactToastify.css";
-import { persistore, store } from "./redux/store";
+import { App } from "./App.jsx";
 import { Provider } from "react-redux";
-import { PersistGate } from "redux-persist/integration/react";
-import { BrowserRouter } from "react-router";
+import { PersistGate } from "redux-persist/es/integration/react";
+import { persistor, store } from "./redux/store.js";
+import { Spinner } from "./components/Spinner";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <BrowserRouter basename="/triple_individual">
-      <Provider store={store}>
-        <PersistGate persistor={persistore}>
-          <App />
-        </PersistGate>
-      </Provider>
-    </BrowserRouter>
-  </React.StrictMode>,
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <Provider store={store}>
+      <PersistGate loading={<Spinner />} persistor={persistor}>
+        <App />
+      </PersistGate>
+    </Provider>
+  </StrictMode>,
 );
